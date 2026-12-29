@@ -1,0 +1,1149 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Для тебя</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Одна фраза на двадцати пяти языках.">
+<meta name="theme-color" content="#0b0207">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:title" content="Для тебя">
+<meta property="og:description" content="Одна фраза на двадцати пяти языках. Открой, когда будет тихо.">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-20 -18 40 40'%3E%3Cpath fill='%23d12a5c' d='M0-5C-3-13-16-14-16-4-16 5-6 10 0 17 6 10 16 5 16-4 16-14 3-13 0-5Z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<style>
+  :root {
+    --serif: "Cormorant Garamond", "Noto Serif", "Noto Serif Georgian", "Noto Serif Armenian",
+             "Noto Naskh Arabic", "Noto Serif KR", "Noto Serif JP", "Noto Serif SC", Georgia, serif;
+    --ink: #ffe9ec;
+    --rose: #eba0b3;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%; overflow: hidden; overscroll-behavior: none;
+    background: #0b0207;
+  }
+  body {
+    position: fixed; inset: 0;
+    color: var(--ink);
+    font: italic 500 20px/1.25 var(--serif);
+    font-synthesis: none;
+    -webkit-font-smoothing: antialiased;
+    -webkit-user-select: none; user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
+    touch-action: none;
+  }
+  #stage {
+    position: absolute; top: 0; left: 0; width: 100%; height: 100vh; height: 100dvh;
+    overflow: hidden;
+    background: radial-gradient(ellipse 95% 80% at var(--hx, 50%) var(--hy, 45%),
+      #5c0b2c 0%, #470823 24%, #2e0517 48%, #19030d 72%, #0b0207 100%);
+  }
+  #grain { position: absolute; inset: 0; pointer-events: none; background-size: 80px 80px; }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+  /* Вступление */
+  #intro {
+    position: absolute; inset: 0; width: 100%; border: 0; background: none;
+    color: inherit; font: inherit; cursor: pointer; outline: none;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 22px; padding: 0 24px;
+    opacity: 0; transition: opacity 1.4s ease;
+    touch-action: none;
+  }
+  #intro.on { opacity: 1; }
+  #intro.gone { opacity: 0; pointer-events: none; transition-duration: .8s; }
+  #name { transition: transform .9s ease-out, filter .8s ease-out; }
+  #intro.gone #name { transform: scale(1.12); filter: blur(10px); }
+  #name {
+    font-size: clamp(52px, 15vw, 104px); line-height: 1.15; max-width: 100%;
+    overflow-wrap: anywhere; text-align: center;
+    text-shadow: 0 0 44px rgba(255, 96, 140, .5);
+  }
+  #hint { font-size: 21px; color: var(--rose); animation: breathe 3.4s ease-in-out infinite; }
+  #intro:focus-visible #hint { text-decoration: underline; text-underline-offset: 6px; }
+  @keyframes breathe { 50% { opacity: .4; } }
+
+  /* Тексты под сердцем (в альбомной ориентации телефона — справа) */
+  #words {
+    position: absolute; left: var(--tx, 0); width: var(--tw, 100%); top: var(--ty, 70%);
+    padding: 0 max(20px, env(safe-area-inset-right)) 0 max(20px, env(safe-area-inset-left));
+    display: flex; flex-direction: column; align-items: center; text-align: center;
+    pointer-events: none;
+  }
+  #words.side { transform: translateY(-50%); }
+  #caption { opacity: 0; transform: translateY(5px); transition: opacity .5s ease, transform .5s ease; }
+  #caption.on { opacity: 1; transform: none; }
+  #phrase { height: 40px; line-height: 40px; font-size: 29px; white-space: nowrap; }
+  #phrase.noto { font-size: 24px; }
+  #lang { height: 24px; line-height: 24px; font-size: 18px; color: var(--rose); }
+  #vow {
+    margin-top: 20px; max-width: 21em; min-height: 2.36em;
+    font-size: clamp(25px, 7vw, 38px); line-height: 1.18; text-wrap: balance;
+    text-shadow: 0 0 26px rgba(255, 110, 150, .45);
+  }
+  #wish {
+    margin-top: 12px; max-width: 20em; font-size: clamp(20px, 5.5vw, 29px); line-height: 1.22;
+    text-wrap: balance; color: #ffcbd5;
+  }
+  .letters .w { display: inline-block; white-space: nowrap; }
+  .letters .c {
+    display: inline-block; opacity: 0; transform: translateY(.18em) scale(1.06); filter: blur(7px);
+    transition: opacity 1.1s ease, filter 1.2s ease, transform 1.3s cubic-bezier(.2, .7, .2, 1);
+    transition-delay: calc(var(--i) * 48ms);
+  }
+  .letters.on .c { opacity: 1; transform: none; filter: none; }
+  #sign { margin-top: 14px; font-size: 23px; color: var(--rose); opacity: 0; transition: opacity 1.8s ease; }
+  #sign.on { opacity: 1; }
+  @media (min-width: 900px) and (min-height: 560px) {
+    #vow { max-width: none; min-height: 1.18em; font-size: 40px; }
+    #wish { max-width: none; }
+  }
+  @media (max-height: 600px) {
+    #phrase { height: 34px; line-height: 34px; font-size: 25px; }
+    #phrase.noto { font-size: 21px; }
+    #vow { margin-top: 12px; font-size: 24px; }
+    #wish { margin-top: 8px; font-size: 19px; }
+    #sign { margin-top: 6px; font-size: 20px; }
+  }
+
+  #sound {
+    position: absolute; z-index: 2;
+    top: calc(env(safe-area-inset-top) + 12px); right: calc(env(safe-area-inset-right) + 12px);
+    width: 44px; height: 44px; border: 0; border-radius: 50%; background: none;
+    color: var(--rose); cursor: pointer; display: grid; place-items: center;
+  }
+  #sound[hidden] { display: none; }
+  #sound:hover { color: var(--ink); }
+  #sound:focus-visible { outline: 1px solid var(--rose); }
+  #sound svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  #sound .off, #sound[aria-pressed="false"] .wave { display: none; }
+  #sound[aria-pressed="false"] .off { display: inline; }
+
+  @media (prefers-reduced-motion: reduce) {
+    #hint { animation: none; }
+    .letters .c, #sign, #intro, #name, #caption { transition: none; transform: none; filter: none; }
+  }
+</style>
+</head>
+<body>
+<main id="stage">
+  <div id="grain"></div>
+  <canvas id="c" aria-hidden="true"></canvas>
+  <div id="words">
+    <div id="caption"><div id="phrase"></div><div id="lang"></div></div>
+    <p id="vow"></p>
+    <p id="wish"></p>
+    <p id="sign"></p>
+  </div>
+  <button id="intro" type="button"><span id="name"></span><span id="hint">Нажми</span></button>
+  <button id="sound" type="button" aria-label="Музыка" aria-pressed="false" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="wave" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/><path class="off" d="M16 9.5l5 5M21 9.5l-5 5"/></svg>
+  </button>
+</main>
+
+<script>
+'use strict';
+
+const CONFIG = {
+  name: 'Сабина',
+  confession: 'Ты лучшее, что случилось со мной в этом году',
+  confessionLater: 'Ты лучшее, что случилось со мной в прошлом году',
+  newYear: 2027,             // с 1 января этого года вместо confession показывается confessionLater
+  wish: 'Хочу, чтобы в новом году у нас было все самое лучшее',
+  signature: 'Алихан',
+  music: '',       // файл рядом с index.html; '' — совсем без музыки
+
+  countDesktop: 880,         // сколько фраз в сердце (600–900)
+  countPhone: 450,           // (300–450)
+  captionEvery: 2.5,         // секунды между сменой языка
+  nameAct: 4.6,              // сколько секунд фразы собираются в имя и держат его; 0 — сразу сердце
+  confessionAt: 16,          // на какой секунде после нажатия появляется признание
+};
+
+// [фраза, язык, код, шрифт, частота]
+const PHRASES = [
+  ['Я тебя люблю', 'русский', 'ru', 'C', 5],
+  ['Мен сені сүйемін', 'казахский', 'kk', 'C', 5],
+  ['I love you', 'английский', 'en', 'C', 1],
+  ['Ti amo', 'итальянский', 'it', 'C', 1],
+  ['Je t’aime', 'французский', 'fr', 'C', 1],
+  ['Te amo', 'испанский', 'es', 'C', 1],
+  ['Eu te amo', 'португальский', 'pt', 'C', 1],
+  ['Ich liebe dich', 'немецкий', 'de', 'C', 1],
+  ['Seni seviyorum', 'турецкий', 'tr', 'C', 1],
+  ['사랑해', 'корейский', 'ko', 'Noto Serif KR', 1],
+  ['愛してる', 'японский', 'ja', 'Noto Serif JP', 1],
+  ['我爱你', 'китайский', 'zh-Hans', 'Noto Serif SC', 1],
+  ['მიყვარხარ', 'грузинский', 'ka', 'Noto Serif Georgian', 1],
+  ['Ես սիրում եմ քեզ', 'армянский', 'hy', 'Noto Serif Armenian', 1],
+  ['أحبك', 'арабский', 'ar', 'Noto Naskh Arabic', 1],
+  ['دوستت دارم', 'персидский', 'fa', 'Noto Naskh Arabic', 1],
+  ['Σ’ αγαπώ', 'греческий', 'el', 'Noto Serif', 1],
+  ['Kocham cię', 'польский', 'pl', 'C', 1],
+  ['Я тебе кохаю', 'украинский', 'uk', 'C', 1],
+  ['Men seni sevaman', 'узбекский', 'uz', 'C', 1],
+  ['Мен сени сүйөм', 'кыргызский', 'ky', 'C', 1],
+  ['Jag älskar dig', 'шведский', 'sv', 'C', 1],
+  ['Rakastan sinua', 'финский', 'fi', 'C', 1],
+  ['Te iubesc', 'румынский', 'ro', 'C', 1],
+  ['Miluji tě', 'чешский', 'cs', 'C', 1],
+].map(([text, lang, code, font, weight]) => ({
+  text, lang, code, weight,
+  rtl: code === 'ar' || code === 'fa',
+  family: font === 'C' ? 'Cormorant Garamond' : font,
+  // Cormorant визуально мельче Noto — выравниваем кегль
+  css: px => font === 'C'
+    ? `italic 600 ${px}px "Cormorant Garamond", Georgia, serif`
+    : `500 ${px * .8}px "${font}", serif`,
+}));
+
+const $ = id => document.getElementById(id);
+const stage = $('stage'), canvas = $('c'), ctx = canvas.getContext('2d');
+const TAU = Math.PI * 2;
+const clamp = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v;
+const lerp = (a, b, t) => a + (b - a) * t;
+const smooth = (a, b, v) => { v = clamp((v - a) / (b - a)); return v * v * (3 - 2 * v); };
+const rand = (a, b) => a + Math.random() * (b - a);
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ───────────── Шрифты ───────────── */
+
+// Google Fonts отдаёт только нужные символы (≈35 КБ на все письменности)
+async function loadFonts() {
+  const sets = new Map();
+  const add = (family, s) => sets.set(family, (sets.get(family) || '') + s);
+  const ui = CONFIG.name + CONFIG.confession + CONFIG.confessionLater + CONFIG.wish + CONFIG.signature + $('hint').textContent;
+  add('Cormorant Garamond', ui);
+  for (const p of PHRASES) { add(p.family, p.text); add('Cormorant Garamond', p.lang); }
+
+  const links = [...sets].map(([family, s]) => new Promise(done => {
+    const spec = family === 'Cormorant Garamond' ? ':ital,wght@1,500;1,600' : ':wght@500';
+    const l = document.createElement('link');
+    l.rel = 'stylesheet';
+    l.href = 'https://fonts.googleapis.com/css2?family=' + family.replace(/ /g, '+') + spec +
+      '&text=' + encodeURIComponent([...new Set(s)].sort().join('')) + '&display=swap';
+    l.onload = l.onerror = done;
+    document.head.append(l);
+  }));
+  await Promise.all(links);
+  await Promise.all([
+    document.fonts.load('italic 500 20px "Cormorant Garamond"', ui),
+    ...PHRASES.map(p => document.fonts.load(p.css(20), p.text)),
+  ]).catch(() => {});
+  await document.fonts.ready;
+}
+
+/* ───────────── Геометрия сердца ─────────────
+   Единицы кривой: ширина 32. Центр сдвинут в (0, −2.5), ось y смотрит вниз. */
+
+const HEART = [];
+for (let i = 0; i < 720; i++) {
+  const t = i / 720 * TAU;
+  HEART.push([
+    16 * Math.sin(t) ** 3,
+    -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) - 2.5,
+  ]);
+}
+const TOP = Math.min(...HEART.map(p => p[1])), BOTTOM = Math.max(...HEART.map(p => p[1]));
+
+function insidePoly(x, y) {
+  let r = false;
+  for (let i = 0, j = HEART.length - 1; i < HEART.length; j = i++) {
+    const [xi, yi] = HEART[i], [xj, yj] = HEART[j];
+    if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) r = !r;
+  }
+  return r;
+}
+// Маска с шагом 0.1 — чтобы упаковка фраз была быстрой
+const GW = 340, GH = 320, MASK = new Uint8Array(GW * GH);
+function buildMask() {
+  for (let j = 0; j < GH; j++) for (let i = 0; i < GW / 2; i++) {
+    const v = insidePoly((i + .5) / 10 - 17, (j + .5) / 10 - 16) ? 1 : 0;
+    MASK[j * GW + i] = MASK[j * GW + GW - 1 - i] = v;
+  }
+}
+const inHeart = (x, y) => {
+  const i = (x + 17) * 10 | 0, j = (y + 16) * 10 | 0;
+  return i >= 0 && j >= 0 && i < GW && j < GH && MASK[j * GW + i] === 1;
+};
+const edgeDist = (x, y) => {
+  let m = 1e9;
+  for (let i = 0; i < HEART.length; i += 4) {
+    const d = (HEART[i][0] - x) ** 2 + (HEART[i][1] - y) ** 2;
+    if (d < m) m = d;
+  }
+  return Math.sqrt(m);
+};
+// Расстояние до края вдоль луча из центра: волна света расходится в форме сердца
+const RADIUS = new Float32Array(360);
+for (const [x, y] of HEART) {
+  const k = Math.floor((Math.atan2(y, x) + Math.PI) / TAU * 360) % 360;
+  RADIUS[k] = Math.max(RADIUS[k], Math.hypot(x, y));
+}
+for (let i = 0; i < 720; i++) if (!RADIUS[i % 360]) RADIUS[i % 360] = RADIUS[(i + 359) % 360];
+const rhoOf = (x, y) => Math.hypot(x, y) / (RADIUS[Math.floor((Math.atan2(y, x) + Math.PI) / TAU * 360) % 360] || 16);
+
+/* ───────────── Раскладка фраз ───────────── */
+
+const PICK = PHRASES.flatMap((p, i) => Array(p.weight).fill(i));
+const pickPhrase = () => PICK[Math.random() * PICK.length | 0];
+
+function measure() {
+  ctx.save();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+  for (const p of PHRASES) {
+    ctx.font = p.css(100);
+    ctx.direction = p.rtl ? 'rtl' : 'ltr';
+    const m = ctx.measureText(p.text);
+    p.l = m.actualBoundingBoxLeft / 100; p.r = m.actualBoundingBoxRight / 100;
+    p.a = m.actualBoundingBoxAscent / 100; p.d = m.actualBoundingBoxDescent / 100;
+    p.w = p.l + p.r; p.h = p.a + p.d;
+  }
+  ctx.restore();
+}
+
+let parts = [];
+const DEPTH = 6.2;
+
+function buildParticles(phone) {
+  const total = phone ? CONFIG.countPhone : CONFIG.countDesktop;
+  const list = [];
+  const push = (i, x, y, z, size, angle, rim, tone) => list.push({
+    i, x, y, z, size, angle, rim, tone,
+    rho: rhoOf(x, y),
+    ph: rand(0, TAU), sp: rand(.35, .8), amp: rim ? .03 : .09,
+    ox: 0, oy: 0, oz: 0, bx: 0, by: 0, bz: 0,   // откуда вылетает и куда разлетается
+    delay: 0, dur: 1, spin: 0, fr: 0, fs: 1, fv: 1,
+    nx: 0, ny: 0, nz: 0, nr: 0, ns: 1, nv: 0, slot: false,   // место в имени
+    cr: angle, cs: size, cv: 1,
+    px: 0, py: 0,                                // смещение от касания, px
+    cx: x, cy: y, cz: z,                         // текущее положение
+    alpha: 1, off: false,
+  });
+
+  // 1. Край: две тонкие строки встык вдоль контура держат чистый силуэт
+  for (const [k, z, s, t] of [[.955, -.8, .5, 2], [.982, .3, .54, 5]]) {
+    const size = s * (phone ? 1.12 : 1);
+    for (const side of [1, -1]) {
+      const pt = n => [HEART[n][0] * k * side, HEART[n][1] * k];
+      const far = (n, P, need) => { while (n < 346 && Math.hypot(pt(n)[0] - P[0], pt(n)[1] - P[1]) < need) n++; return n; };
+      let a = 2;                                   // индекс точки контура: от ложбинки к острию
+      while (a < 342) {
+        const A = pt(a);
+        let i, b, tries = 0;
+        do { i = pickPhrase(); b = far(a, A, PHRASES[i].w * size); } while (b >= 346 && ++tries < 25);
+        if (b >= 346) break;
+        const B = pt(b);
+        let ang = Math.atan2(B[1] - A[1], B[0] - A[0]);
+        if (ang > Math.PI / 2) ang -= Math.PI; else if (ang < -Math.PI / 2) ang += Math.PI;
+        const x = (A[0] + B[0]) / 2, y = (A[1] + B[1]) / 2;
+        push(i, x, y, z, size, ang, true, t === 2 ? 2 : clamp(Math.round(4 + light(x, y) * 3), 4, 6));
+        a = far(b, B, .25 * size);
+      }
+    }
+  }
+
+  // 2. Глубина: тёмные размытые фразы внутри; 3. поверхность: фразы не пересекаются и читаются
+  const rest = total - list.length, back = Math.round(rest * .42);
+  for (const [quota, front] of [[back, false], [rest - back, true]]) {
+    const boxes = [], groups = front ? 1 : 3;
+    const top = front ? (phone ? 1.75 : 1.4) : (phone ? 1.4 : 1.05);
+    const min = front ? (phone ? .46 : .36) : (phone ? .62 : .46);
+    const gapX = front ? .1 : .03, gapY = front ? .045 : .01;
+    let plan = top, size = plan, fails = 0, guard = 0, done = 0;
+    let i = pickPhrase();                          // фраза ждёт места, иначе короткие вытеснят длинные
+    while (done < quota && guard++ < 220000) {
+      const p = PHRASES[i], g = done % groups;
+      const w = p.w * size / 2 + gapX, h = p.h * size / 2 + gapY;
+      const x = rand(-15.6, 15.6), y = rand(TOP, BOTTOM);
+      let ok = true;
+      for (let u = -1; u <= 1; u += .125) if (!inHeart(x + u * w, y - h - .3) || !inHeart(x + u * w, y + h + .3)) { ok = false; break; }
+      if (ok) for (const b of boxes) if (b[4] === g && (Math.abs(b[0] - x) < b[2] + w && Math.abs(b[1] - y) < b[3] + h || front && b[5] === i && size > min * 1.3 && Math.hypot(b[0] - x, (b[1] - y) * 2) < 7)) { ok = false; break; }
+      if (!ok) {
+        if (++fails > 90) {
+          fails = 0; size *= .9;
+          if (size < min * .72) { i = pickPhrase(); size = plan = Math.max(min, plan * .9); }
+        }
+        continue;
+      }
+      boxes.push([x, y, w, h, g, i]); done++;
+      const e = clamp(edgeDist(x, y) / 9);
+      const bulge = Math.sqrt(1 - (1 - e) ** 2) * DEPTH;   // подушка: в середине толще, у края сходит на нет
+      // чем ближе конец фразы к краю, тем меньше глубина: при повороте она не вылезет за силуэт
+      const room = Math.min(edgeDist(x - w, y - h), edgeDist(x + w, y - h), edgeDist(x - w, y + h), edgeDist(x + w, y + h));
+      const depth = Math.min(bulge, .3 + room * 1.5), f = front ? rand(.72, 1) : lerp(-1, .15, g / 2);
+      const tone = front ? clamp(Math.round(2.9 + light(x, y) * 4 + rand(-.55, .55)), 3, 7) : g;
+      push(i, x, y, f * depth, size, rand(-.025, .025), false, tone);
+      plan = Math.max(min, plan * (1 - (front ? 3.4 : 2) / quota));
+      i = pickPhrase(); size = plan; fails = 0;
+    }
+  }
+  list.sort((a, b) => a.z - b.z);
+  return list;
+}
+
+/* ───────────── Имя из фраз ─────────────
+   Буквы обводятся рядами линий, вложенных друг в друга, и фразы ложатся вдоль них встык. */
+
+// Замкнутые линии уровня 0.5 для альфа-канала (marching squares, фигура слева по ходу)
+function contours(img, w, h) {
+  const at = (x, y) => img[(y * w + x) * 4 + 3], next = new Map(), pos = new Map();
+  const cut = (a, b) => (127.5 - a) / (b - a);
+  for (let y = 0; y < h - 1; y++) for (let x = 0; x < w - 1; x++) {
+    const tl = at(x, y), tr = at(x + 1, y), br = at(x + 1, y + 1), bl = at(x, y + 1);
+    const a = tl > 127, b = tr > 127, c = br > 127, d = bl > 127;
+    if (a === b && b === c && c === d) continue;
+    const T = (y * w + x) * 2, L = T + 1, B = T + w * 2, R = T + 3, ins = [], outs = [];
+    if (b && !a) ins.push(T); if (c && !b) ins.push(R); if (d && !c) ins.push(B); if (a && !d) ins.push(L);
+    if (a && !b) outs.push(T); if (b && !c) outs.push(R); if (c && !d) outs.push(B); if (d && !a) outs.push(L);
+    if (ins.length === 2 && a) outs.reverse();
+    ins.forEach((e, i) => next.set(e, outs[i]));
+    if (a !== b) pos.set(T, [x + cut(tl, tr), y]);
+    if (a !== d) pos.set(L, [x, y + cut(tl, bl)]);
+    if (b !== c) pos.set(R, [x + 1, y + cut(tr, br)]);
+    if (d !== c) pos.set(B, [x + cut(bl, br), y + 1]);
+  }
+  const loops = [];
+  while (next.size) {
+    const loop = [];
+    let e = next.keys().next().value;
+    while (next.has(e)) { loop.push(pos.get(e)); const n = next.get(e); next.delete(e); e = n; }
+    loops.push(loop);
+  }
+  return loops;
+}
+
+let NAME = null;                                   // { img, hw, hh, x, y } в единицах кривой
+function buildName(cx, cy) {
+  NAME = null;
+  const text = CONFIG.name.trim();
+  if (!text || !CONFIG.nameAct || REDUCED) return;
+  const font = px => `italic 600 ${px}px "Cormorant Garamond", "Noto Serif", serif`;
+  const make = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+  let g = make(1, 1).getContext('2d');
+  g.font = font(100);
+  const m = g.measureText(text), l = m.actualBoundingBoxLeft / 100, a = m.actualBoundingBoxAscent / 100;
+  // буквы ставим по одной и чуть шире обычного, чтобы утолщённые штрихи не слипались; связные письменности не трогаем
+  const spaced = /^[\p{Script=Latin}\p{Script=Cyrillic}\p{Script=Greek}\s'’-]+$/u.test(text), GAP = spaced ? .05 : 0;
+  const chars = spaced ? [...text] : [text];
+  const shift = chars.map((_, i) => g.measureText(chars.slice(0, i).join('')).width / 100 + i * GAP);
+  const tw = l + m.actualBoundingBoxRight / 100 + (chars.length - 1) * GAP, th = a + m.actualBoundingBoxDescent / 100;
+  const FAT = .056, pad = .16;                     // утолщение тонких штрихов, в долях кегля
+  const em = Math.min(Math.min(W * .88, H * 1.7, 1040) / (tw + FAT), H * .5 / th);
+  const bw = (tw + pad * 2) * em, bh = (th + pad * 2) * em, q = Math.min(2, 1100 / bw);
+
+  const prep = (c, k) => {
+    const g = c.getContext('2d', { willReadFrequently: k === q });
+    g.scale(k, k); g.font = font(em); g.lineJoin = g.lineCap = 'round';
+    return g;
+  };
+  const tx = (pad + l) * em, ty = (pad + a) * em, mw = Math.ceil(bw * q), mh = Math.ceil(bh * q);
+  g = prep(make(mw, mh), q);
+  const write = (g, how) => chars.forEach((ch, i) => g[how](ch, tx + shift[i] * em, ty));
+  const mask = fat => {                            // fat < 0 — буква, похудевшая на |fat|
+    g.globalCompositeOperation = 'source-over';
+    g.clearRect(0, 0, bw + 2, bh + 2);
+    write(g, 'fillText');
+    if (fat < 0) g.globalCompositeOperation = 'destination-out';
+    g.lineWidth = Math.abs(fat);
+    if (g.lineWidth > .05) write(g, 'strokeText');
+    return g.getImageData(0, 0, mw, mh).data;
+  };
+
+  // высоту ряда подбираем так, чтобы ярких фраз хватило на все буквы
+  const pool = parts.filter(p => p.tone > 2).sort(() => Math.random() - .5);
+  const full = mask(FAT * em);
+  let area = 0;
+  for (let i = 3; i < full.length; i += 4) if (full[i] > 127) area++;
+  const row = clamp(Math.sqrt(area / (q * q) / (6.6 * pool.length)), em * .026, em * .05), size = row / .66;
+
+  for (const p of parts) p.slot = false;
+  const grid = new Map(), key = (x, y) => Math.floor(x / row) * 4096 + Math.floor(y / row);
+  const samples = (A, B) => {
+    const d = Math.hypot(B[0] - A[0], B[1] - A[1]), n = Math.max(1, Math.round(d / row)), out = [], o = Math.min(.45, row * .45 / d);
+    for (let i = 0; i <= n; i++) { const t = lerp(o, 1 - o, i / n); out.push([lerp(A[0], B[0], t), lerp(A[1], B[1], t)]); }
+    return out;
+  };
+  const free = pts => pts.every(([x, y]) => {
+    for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++)
+      for (const s of grid.get(key(x + i * row, y + j * row)) || []) if (Math.hypot(s[0] - x, s[1] - y) < row * .8) return false;
+    return true;
+  });
+
+  for (let k = 0; k < 7 && pool.length; k++) {
+    for (const loop of contours(mask(FAT * em - row * (2 * k + 1)), mw, mh)) {
+      const pts = loop.map(([x, y]) => [(x + .5) / q, (y + .5) / q]), n = pts.length;
+      if (n < 8 * q) continue;
+      let i = 0;
+      while (i < n && pool.length) {
+        const A = pts[i], tries = [];
+        for (let t = 0; t < 12; t++) tries.push(Math.random() * pool.length | 0);
+        let least = 0;
+        for (let t = 0; t < 40; t++) { const v = Math.random() * pool.length | 0; if (PHRASES[pool[v].i].w < PHRASES[pool[least].i].w) least = v; }
+        tries.push(least);
+        tries.sort((u, v) => PHRASES[pool[v].i].w - PHRASES[pool[u].i].w);   // сначала длинные, на изгибах — короткие
+        let hit = null;
+        for (const t of tries) {
+          const need = PHRASES[pool[t].i].w * size;
+          let j = i;
+          while (j < i + n && Math.hypot(pts[j % n][0] - A[0], pts[j % n][1] - A[1]) < need) j++;
+          if (j > n || j === i + n) continue;
+          const B = pts[j % n], dx = (B[0] - A[0]) / need, dy = (B[1] - A[1]) / need;
+          let sag = 0;
+          for (let z = i; z < j; z++) sag = Math.max(sag, Math.abs((pts[z][0] - A[0]) * dy - (pts[z][1] - A[1]) * dx));
+          if (sag > row * (t === least ? .8 : .4)) continue;
+          const sm = samples(A, B);
+          if (!free(sm)) continue;
+          hit = { t, j, B, sm }; break;
+        }
+        if (!hit) { i += Math.ceil(q); continue; }
+        const p = pool[hit.t]; pool[hit.t] = pool[pool.length - 1]; pool.pop();
+        for (const s of hit.sm) { const c = key(s[0], s[1]); if (!grid.has(c)) grid.set(c, []); grid.get(c).push(s); }
+        let ang = Math.atan2(hit.B[1] - A[1], hit.B[0] - A[0]);
+        if (ang > Math.PI / 2) ang -= Math.PI; else if (ang < -Math.PI / 2) ang += Math.PI;
+        p.slot = true; p.nr = ang; p.ns = size / U; p.nv = 1; p.nz = rand(-.25, .25);
+        p.nx = (cx + (A[0] + hit.B[0]) / 2 - bw / 2 - OX) / U;
+        p.ny = (cy + (A[1] + hit.B[1]) / 2 - bh / 2 - OY) / U;
+        i = hit.j + Math.round(row * .3 * q);
+      }
+    }
+  }
+  // остальные висят вокруг дымкой
+  for (const p of parts) if (!p.slot) {
+    const a = rand(0, TAU), r = rand(1.05, 1.75);
+    p.nx = (cx - OX + Math.cos(a) * r * bw * .5) / U; p.ny = (cy - OY + Math.sin(a) * r * Math.max(bh * .75, W * .3)) / U;
+    p.nz = rand(-9, -2); p.nr = rand(-.2, .2); p.ns = p.size * .8; p.nv = rand(.08, .26);
+  }
+
+  // подложка: тёплое тело букв и ореол по их форме
+  const s = DPR, room = em * .3, c = make(Math.ceil((bw + room * 2) * s), Math.ceil((bh + room * 2) * s)), o = prep(c, s);
+  o.translate(room, room);
+  o.lineWidth = FAT * em;
+  for (const [blur, color] of [[.3, 'rgba(190,20,74,.42)'], [.07, 'rgba(214,30,86,.22)']]) {
+    o.shadowBlur = blur * em * s; o.shadowColor = color;
+    o.fillStyle = o.strokeStyle = '#a5184d';
+    write(o, 'strokeText'); write(o, 'fillText');
+  }
+  NAME = { img: c, hw: (bw / 2 + room) / U, hh: (bh / 2 + room) / U, x: (cx - OX) / U, y: (cy - OY) / U, half: bw / 2 / U };
+}
+
+// Свет падает слева сверху: яркий блик на левой доле, мягкий на правой, низ уходит в тень
+function light(x, y) {
+  const g = (cx, cy, r) => Math.exp(-((x - cx) ** 2 + (y - cy) ** 2) / (2 * r * r));
+  return clamp(.86 * g(-6.6, -6.4, 5.2) + .62 * g(7.2, -7.4, 3.9) + .5 * g(0, -.5, 4.6) + .1);
+}
+
+/* ───────────── Спрайты: каждая надпись рисуется один раз ───────────── */
+
+// цвет, прозрачность, размытие (в долях кегля), свечение
+const TONES = [
+  { c: '#5d0b29', a: .8, blur: .06,  glow: 0 },
+  { c: '#84123a', a: .85, blur: .04, glow: 0 },
+  { c: '#a01946', a: .9, blur: .02,  glow: 0 },
+  { c: '#d5305f', a: 1,  blur: 0,    glow: 0 },
+  { c: '#ee4f79', a: 1,  blur: 0,    glow: 0 },
+  { c: '#fb7893', a: 1,  blur: 0,    glow: .14 },
+  { c: '#ffb7c2', a: 1,  blur: 0,    glow: .22 },
+  { c: '#fff4f0', a: 1,  blur: 0,    glow: .3 },
+];
+const LIGHT = TONES.length - 1;
+let atlas = null, atlasPx = [0, 0], sprites = [];
+
+function buildAtlas(unitPx) {
+  let maxSize = 0;
+  for (const p of parts) maxSize = Math.max(maxSize, p.size);
+  const big = clamp(Math.ceil(maxSize * unitPx * 1.12), 16, 84);
+  atlasPx = [Math.ceil(big * .55), big];
+  const W = 2048;
+  sprites = [];
+  let x = 0, y = 0, row = 0;
+  const jobs = [];
+  for (let b = 0; b < 2; b++) for (let t = 0; t < TONES.length; t++) for (let i = 0; i < PHRASES.length; i++) {
+    const p = PHRASES[i], px = atlasPx[b];
+    const pad = Math.ceil(px * (TONES[t].glow * 1.5 + TONES[t].blur * 2) + 3);
+    const w = Math.ceil(p.w * px) + pad * 2, h = Math.ceil(p.h * px) + pad * 2;
+    if (x + w > W) { x = 0; y += row; row = 0; }
+    const s = { x, y, w, h, px, pad, p, t };
+    sprites[(b * TONES.length + t) * PHRASES.length + i] = s;
+    jobs.push(s);
+    x += w + 2; row = Math.max(row, h + 2);
+  }
+  atlas = document.createElement('canvas');
+  atlas.width = W; atlas.height = y + row;
+  const g = atlas.getContext('2d');
+  g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+  for (const s of jobs) {
+    const { p, px, pad } = s, T = TONES[s.t];
+    g.font = p.css(px);
+    g.direction = p.rtl ? 'rtl' : 'ltr';
+    g.fillStyle = T.c;
+    const tx = s.x + pad + p.l * px, ty = s.y + pad + p.a * px;
+    if (T.blur) {                       // ctx.filter нет в Safari — размываем кольцом копий
+      const n = 10, r = T.blur * px;
+      g.globalAlpha = T.a * .24;
+      for (let k = 0; k < n; k++) {
+        const q = k % 2 ? r : r * .5, a = k / n * TAU;
+        g.fillText(p.text, tx + Math.cos(a) * q, ty + Math.sin(a) * q);
+      }
+    } else {
+      g.globalAlpha = T.a;
+      if (T.glow) { g.shadowColor = 'rgba(255,60,110,.75)'; g.shadowBlur = T.glow * px; }
+      g.fillText(p.text, tx, ty);
+      g.shadowBlur = 0; g.shadowColor = 'transparent';
+    }
+  }
+}
+
+function softDot(size, stops) {
+  const c = document.createElement('canvas');
+  c.width = c.height = size;
+  const g = c.getContext('2d'), r = size / 2;
+  const gr = g.createRadialGradient(r, r, 0, r, r, r);
+  for (const [o, col] of stops) gr.addColorStop(o, col);
+  g.fillStyle = gr; g.fillRect(0, 0, size, size);
+  return c;
+}
+const HALO = softDot(256, [[0, 'rgba(255,70,120,.55)'], [.35, 'rgba(225,34,88,.26)'], [.7, 'rgba(160,14,60,.07)'], [1, 'rgba(120,0,40,0)']]);
+const CORE = softDot(256, [[0, 'rgba(255,196,200,.6)'], [.3, 'rgba(255,110,140,.25)'], [1, 'rgba(255,40,90,0)']]);
+const MOTE = softDot(32, [[0, 'rgba(255,214,216,1)'], [.3, 'rgba(255,150,170,.45)'], [1, 'rgba(255,90,130,0)']]);
+
+// Тёмное тело сердца и ореол по его форме (рисуются один раз)
+const SHAPE = 24, SHAPE_PX = 15;                   // полуразмер холста в единицах кривой, px на единицу
+function heartShape(paint) {
+  const c = document.createElement('canvas');
+  c.width = c.height = SHAPE * 2 * SHAPE_PX;
+  const g = c.getContext('2d');
+  const path = (k, dx = 0) => {
+    g.beginPath();
+    for (const [x, y] of HEART) g.lineTo((x * k + SHAPE) * SHAPE_PX + dx, (y * k + SHAPE) * SHAPE_PX);
+    g.closePath();
+  };
+  paint(g, path);
+  return c;
+}
+const BODY = heartShape((g, path) => {
+  const at = (x, y) => [(x + SHAPE) * SHAPE_PX, (y + SHAPE) * SHAPE_PX];
+  const gr = g.createRadialGradient(...at(-3, -4), 0, ...at(0, 0), 18 * SHAPE_PX);
+  gr.addColorStop(0, 'rgba(118,12,50,.92)'); gr.addColorStop(.5, 'rgba(74,6,34,.92)'); gr.addColorStop(1, 'rgba(44,3,20,.9)');
+  // край мягкий и чуть уже контура: при повороте подложка не выглядывает из-за фраз
+  path(.93); g.fillStyle = gr; g.shadowColor = 'rgba(44,3,20,.95)'; g.shadowBlur = 1.1 * SHAPE_PX; g.fill();
+});
+const AURA = heartShape((g, path) => {             // только тень фигуры: сама фигура за краем холста
+  const off = 4000;
+  for (const [blur, color] of [[7.5, 'rgba(206,22,80,.5)'], [3.4, 'rgba(232,40,98,.24)'], [1.2, 'rgba(255,110,145,.16)']]) {
+    g.shadowBlur = blur * SHAPE_PX; g.shadowColor = color; g.shadowOffsetX = off;
+    path(.985, -off); g.fillStyle = '#000'; g.fill();
+  }
+  g.shadowColor = 'transparent'; g.shadowOffsetX = 0;
+  g.globalCompositeOperation = 'destination-out';  // внутри света нет, он только обводит край
+  path(.93); g.globalAlpha = .8; g.shadowColor = '#000'; g.shadowBlur = .9 * SHAPE_PX; g.fill();
+});
+const BOKEH = softDot(128, [[0, 'rgba(255,120,150,.5)'], [.72, 'rgba(255,90,130,.42)'], [.86, 'rgba(255,90,130,.16)'], [1, 'rgba(255,90,130,0)']]);
+
+/* ───────────── Размеры ───────────── */
+
+let dprCap = 2;
+let W = 0, H = 0, DPR = 1, U = 10, OX = 0, OY = 0, phoneMode = null, atlasU = 0;
+
+function layout() {
+  const w = stage.clientWidth, h = stage.clientHeight;
+  if (!w || !h) return;
+  W = w; H = h;
+  DPR = Math.min(devicePixelRatio || 1, dprCap);
+  canvas.width = Math.round(W * DPR); canvas.height = Math.round(H * DPR);
+
+  const words = $('words'), side = W > H && H < 560, span = BOTTOM - TOP;
+  words.classList.toggle('side', side);
+  if (side) {
+    U = Math.min(W * .46 / 32, H * .84 / span);
+    OX = W * .28; OY = H / 2 - (TOP + BOTTOM) / 2 * U;
+    words.style.setProperty('--tx', '53%'); words.style.setProperty('--tw', '46%');
+    words.style.setProperty('--ty', '50%');
+  } else {
+    words.style.setProperty('--tx', '0'); words.style.setProperty('--tw', '100%');
+    const text = words.offsetHeight, gap = clamp(H * .035, 14, 32);
+    U = Math.min(W * .85 / 32, (H - text - gap - 56) / span, H * .62 / span);
+    const top = Math.max(28, (H - span * U - gap - text) / 2);
+    OX = W / 2; OY = top - TOP * U;
+    words.style.setProperty('--ty', top + span * U + gap + 'px');
+  }
+  stage.style.setProperty('--hx', OX + 'px');
+  stage.style.setProperty('--hy', OY + 'px');
+
+  const phone = Math.min(W, H) < 600;
+  if (phone !== phoneMode) {
+    phoneMode = phone; parts = buildParticles(phone); atlasU = 0; keep = parts.length;
+    buildDust(phone ? 55 : 100);
+  }
+  const u = U * DPR;
+  if (Math.abs(u / (atlasU || 1e-9) - 1) > .12) { atlasU = u; buildAtlas(u); }
+  if (!started || phase === 'name') buildName(W / 2, side ? H / 2 : OY);
+  if (REDUCED) requestAnimationFrame(() => draw(0));
+}
+
+/* ───────────── Состояние ───────────── */
+
+let started = false, T = 0, asm = 0;           // T — время сценария, asm — время текущей сборки
+let last = 0, raf = 0, clock = 0, keep = 0;
+let yaw = 0, pitch = 0, tyaw = 0, tpitch = 0;
+const pointer = { x: 0, y: 0, active: false, near: 0 };
+const waves = [];
+let settle = 3.9;                              // за сколько секунд заканчивается текущая сборка
+let phase = 'heart', soft = false, formed = 0, nameK = 0;
+const BEAT = 1.35, DUB = .3;
+let beatNo = -1;
+
+// Разлёт (из точки касания или с текущих мест) и сборка по спирали.
+// to: 'name' или 'heart'; gentle — имя перетекает в сердце без взрыва
+function launch(to, from, gentle = false) {
+  asm = 0; asmAt = T; beatNo = -1; waves.length = 0;
+  phase = to; soft = gentle; settle = gentle ? 3.5 : 3.9;
+  const rx = W / U * .62, ry = H / U * .62;
+  for (const p of parts) {
+    const a = rand(0, TAU), r = Math.sqrt(rand(.06, 1)), name = to === 'name';
+    if (from) { p.ox = from.x; p.oy = from.y; p.oz = 0; p.fr = 0; p.fs = p.size; p.fv = 1; }
+    else { p.ox = p.cx; p.oy = p.cy; p.oz = p.cz; p.fr = p.cr; p.fs = p.cs; p.fv = p.cv; }
+    p.bx = Math.cos(a) * r * rx; p.by = Math.sin(a) * r * ry; p.bz = rand(-14, 16);
+    if (!from) { p.bx += p.x * .5; p.by += p.y * .5; }
+    if (gentle) { p.bx = lerp(p.ox, p.x, .3) + Math.cos(a) * r * 6; p.by = lerp(p.oy, p.y, .3) + Math.sin(a) * r * 9; p.bz = rand(-7, 9); }
+    p.delay = name ? rand(.25, .75) : (gentle ? 0 : .3) + (p.rim ? rand(.15, .75) : (1 - p.rho) * .35 + rand(0, .7));
+    p.dur = name ? rand(1.4, 1.9) : gentle ? rand(1.8, 2.4) : rand(2, 2.6);
+    p.spin = rand(2.1, 3.7) * (name ? .7 : 1);
+  }
+}
+
+function start(x, y) {
+  if (started) return;
+  started = true;
+  if (confessionText() !== vowText) { buildTexts(); layout(); }   // открыла до полуночи, нажала после
+  $('intro').classList.add('gone');
+  $('intro').disabled = true;
+  playMusic();
+  const name = NAME !== null;
+  launch(name ? 'name' : 'heart', { x: (x - OX) / U, y: (y - OY) / U });
+  heartAt = name ? CONFIG.nameAct + 3.5 : 3.9;
+}
+
+/* ───────────── Подписи ───────────── */
+
+const order = [0, 1, ...PHRASES.map((_, i) => i).slice(2).sort(() => Math.random() - .5)];
+let capIdx = -1;
+const shown = new Set();
+function setCaption(n) {
+  const p = PHRASES[order[n % order.length]], el = $('phrase');
+  el.textContent = p.text; el.lang = p.code; el.dir = p.rtl ? 'rtl' : 'ltr';
+  // семейство письменности первым, чтобы пробелы и знаки не брались из чужого шрифта
+  el.style.fontFamily = p.family === 'Cormorant Garamond' ? '' : `"${p.family}", var(--serif)`;
+  el.style.fontStyle = p.family === 'Cormorant Garamond' ? '' : 'normal';
+  el.classList.toggle('noto', p.family !== 'Cormorant Garamond');
+  $('lang').textContent = p.lang;
+}
+const confessionText = () => new Date().getFullYear() >= CONFIG.newYear ? CONFIG.confessionLater : CONFIG.confession;
+function letters(el, text) {                       // возвращает, сколько секунд текст проявляется
+  el.textContent = ''; el.className = 'letters';
+  el.setAttribute('aria-label', text); el.setAttribute('role', 'text');
+  let i = 0;
+  // короткие предлоги держим вместе со следующим словом, чтобы они не висели в конце строки
+  text.trim().replace(/(^|\s)(\S{1,2})\s+(?=\S)/g, '$1$2\u00a0').split(/[ \n]+/).forEach((word, k) => {
+    if (k) el.append(' ');
+    const w = document.createElement('span'); w.className = 'w'; w.setAttribute('aria-hidden', 'true');
+    for (const ch of word) {
+      if (ch === '\u00a0') { w.append(ch); i++; continue; }
+      const c = document.createElement('span'); c.className = 'c'; c.textContent = ch;
+      c.style.setProperty('--i', i++); w.append(c);
+    }
+    i++; el.append(w);
+  });
+  return i * .048;
+}
+let vowText = '', wishAt = 0, signAt = 0, heartAt = 0;
+function buildTexts() {
+  vowText = confessionText();
+  wishAt = CONFIG.confessionAt + letters($('vow'), vowText) + 1.8;
+  signAt = CONFIG.wish ? wishAt + letters($('wish'), CONFIG.wish) + .9 : wishAt - 1;
+  $('sign').textContent = CONFIG.signature;
+}
+function script() {
+  const t = T - heartAt;
+  if (t >= 0) {
+    const n = Math.floor(t / CONFIG.captionEvery), left = CONFIG.captionEvery * (n + 1) - t;
+    if (n !== capIdx) { capIdx = n; setCaption(n); }
+    $('caption').classList.toggle('on', left > .5);
+  }
+  for (const [id, at] of [['vow', CONFIG.confessionAt], ['wish', wishAt], ['sign', signAt]]) {
+    if (T < at || shown.has(id)) continue;
+    shown.add(id); $(id).classList.add('on');
+    if (id !== 'sign' && $(id).textContent) { waves.push({ t: 0, k: 1 }); emit(40); }
+  }
+}
+
+/* ───────────── Пыль ───────────── */
+
+let dust = [];
+function buildDust(n) {
+  dust = Array.from({ length: n }, () => ({
+    x: Math.random(), y: Math.random(), d: rand(.25, 1), vx: rand(-.006, .006), vy: rand(-.012, -.003), ph: rand(0, TAU),
+  }));
+  for (let i = 0; i < (n < 80 ? 7 : 12); i++) dust.push({   // крупные пятна вне фокуса
+    x: Math.random(), y: Math.random(), d: rand(1.2, 2), vx: rand(-.004, .004), vy: rand(-.006, -.002), ph: rand(0, TAU), big: rand(26, 74),
+  });
+}
+
+// Искры, которые удар сердца выбивает с поверхности
+const sparks = [];
+function emit(n) {
+  for (let i = 0; i < n && sparks.length < 90; i++) {
+    const p = parts[Math.random() * parts.length | 0], a = Math.atan2(p.cy, p.cx) + rand(-.4, .4), v = rand(2, 7);
+    sparks.push({ x: p.cx, y: p.cy, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 1.5, t: 0, life: rand(1.4, 3), s: rand(.25, .7), ph: rand(0, TAU) });
+  }
+}
+function drawSparks(dt) {
+  for (let i = sparks.length; i--;) {
+    const q = sparks[i];
+    q.t += dt / q.life;
+    if (q.t >= 1) { sparks.splice(i, 1); continue; }
+    const drag = Math.exp(-dt * 1.1);
+    q.vx *= drag; q.vy = q.vy * drag - dt * .9;
+    q.x += (q.vx + Math.sin(clock * 1.7 + q.ph) * .5) * dt; q.y += q.vy * dt;
+    glow(MOTE, OX + q.x * U, OY + q.y * U, U * q.s * 1.8, smooth(0, .12, q.t) * (1 - q.t) ** 1.4 * .95);
+  }
+}
+function drawDust(dt) {
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  for (const m of dust) {
+    m.x += (m.vx + Math.sin(clock * .3 + m.ph) * .003) * dt; m.y += m.vy * dt;
+    if (m.y < -.03) { m.y = 1.03; m.x = Math.random(); }
+    if (m.x < -.03) m.x = 1.03; else if (m.x > 1.03) m.x = -.03;
+    if (m.big) {
+      ctx.globalAlpha = .07 + .05 * Math.sin(clock * .4 + m.ph);
+      ctx.drawImage(BOKEH, m.x * W + yaw * 60 * m.d - m.big / 2, m.y * H - pitch * 60 * m.d - m.big / 2, m.big, m.big);
+      continue;
+    }
+    const s = 2 + m.d * m.d * 7;
+    ctx.globalAlpha = (.1 + .4 * m.d) * (.6 + .4 * Math.sin(clock * .7 + m.ph));
+    ctx.drawImage(MOTE, m.x * W + yaw * 46 * m.d - s / 2, m.y * H - pitch * 46 * m.d - s / 2, s, s);
+  }
+  ctx.globalAlpha = 1;
+}
+
+/* ───────────── Кадр ───────────── */
+
+const pulse = t => t < 0 ? 0 : t < .09 ? smooth(0, .09, t) : Math.exp(-(t - .09) * 7.5);
+const easeOut = (t, n) => 1 - (1 - t) ** n;
+
+function glow(img, x, y, size, a) {
+  if (a <= .003) return;
+  ctx.globalAlpha = Math.min(a, 1);
+  ctx.drawImage(img, x - size / 2, y - size / 2, size, size);
+}
+
+function draw(dt) {
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.globalAlpha = 1;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  drawDust(dt);
+  if (!started) {                                  // за именем уже тихо бьётся свет
+    const f = clock % BEAT, b = pulse(f) + .7 * pulse(f - DUB);
+    ctx.globalCompositeOperation = 'lighter';
+    glow(HALO, W / 2, H / 2 - 20, Math.min(W, H) * (.95 + .08 * b), .3 + .22 * b);
+    ctx.globalCompositeOperation = 'source-over';
+    return;
+  }
+
+  // тук-тук, пауза
+  const nm = phase === 'name', bt = nm ? asm - 2.75 : asm - (settle - .5);
+  let beat = 0;
+  if (nm && bt >= 0) {                             // собранное имя отзывается одним «тук-тук»
+    beat = .55 * (pulse(bt) + .7 * pulse(bt - DUB));
+    if (beatNo < 0) { beatNo = 0; emit(18); }
+  } else if (!REDUCED && !nm && bt >= 0) {
+    const n = Math.floor(bt / BEAT), f = bt - n * BEAT;
+    beat = pulse(f) + .7 * pulse(f - DUB);
+    const id = n * 2 + (f >= DUB ? 1 : 0);
+    if (id !== beatNo) { beatNo = id; waves.push({ t: 0, k: id % 2 ? .65 : 1 }); emit(id % 2 ? 4 : 8); }
+  }
+  for (let i = waves.length; i--;) { waves[i].t += dt / .95; if (waves[i].t > 1.5) waves.splice(i, 1); }
+  const want = nm ? 0 : smooth(settle * .36, settle * .92, asm), ease = 1 - Math.exp(-dt * 7);
+  formed = REDUCED ? 1 : formed + (want - formed) * (want > formed ? 1 : ease);
+  const wantN = nm ? smooth(1.1, 2.4, asm) : 0;
+  nameK += (wantN - nameK) * (wantN > nameK ? 1 : ease);
+  const size = U * (1 + .045 * beat);
+
+  // свечение за сердцем и расходящийся от удара свет
+  ctx.globalCompositeOperation = 'lighter';
+  glow(HALO, OX, OY, U * 62 * (1 + .06 * beat), formed * (.34 + .22 * beat));
+  for (const w of waves) if (w.t < 1) glow(HALO, OX, OY, U * lerp(14, 74, easeOut(w.t, 2)), (1 - w.t) ** 2 * .42 * w.k);
+  if (!REDUCED && T < .8) {
+    glow(CORE, OX + parts[0].ox * U, OY + parts[0].oy * U, U * (6 + 40 * easeOut(asm / .8, 3)), (1 - asm / .8) ** 2);
+  }
+  const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+  const shape = (img, a) => {
+    ctx.setTransform(size * DPR * cy, 0, 0, size * DPR * cp, OX * DPR, OY * DPR);
+    ctx.globalAlpha = Math.min(1, a);
+    ctx.drawImage(img, -SHAPE, -SHAPE, SHAPE * 2, SHAPE * 2);
+  };
+  if (nameK > .01 && NAME) {
+    glow(HALO, OX + NAME.x * U, OY + NAME.y * U, NAME.hw * U * 2.5, nameK * (.3 + .35 * beat));
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.setTransform(size * DPR * cy, 0, 0, size * DPR * cp, (OX + NAME.x * U) * DPR, (OY + NAME.y * U) * DPR);
+    ctx.globalAlpha = nameK * .92;
+    ctx.drawImage(NAME.img, -NAME.hw, -NAME.hh, NAME.hw * 2, NAME.hh * 2);
+    ctx.globalCompositeOperation = 'lighter';
+  }
+  if (formed > .01) {
+    shape(AURA, formed * (.62 + .38 * beat));
+    ctx.globalCompositeOperation = 'source-over';
+    shape(BODY, formed * formed * .92);
+  }
+  ctx.globalCompositeOperation = 'source-over';
+
+  const F = 62 + 1200 * nameK * nameK, R = phoneMode ? 74 : 105, NT = TONES.length, NP = PHRASES.length;
+  const kIn = 1 - Math.exp(-dt * 11), kOut = 1 - Math.exp(-dt * 2.6);
+  const flying = !REDUCED && asm < settle;
+  const shine = nm && NAME ? NAME.x + lerp(-1.4, 1.4, (asm - 2.5) / 1.5) * NAME.half : 0;   // отблеск, бегущий по имени
+
+  for (let n = 0; n < parts.length; n++) {
+    const p = parts[n];
+    if (p.off) { p.alpha -= dt * 1.5; if (p.alpha <= 0) continue; }
+
+    const drift = nm && p.slot ? .025 : p.amp;
+    let x = (nm ? p.nx : p.x) + Math.sin(clock * p.sp + p.ph) * drift;
+    let y = (nm ? p.ny : p.y) + Math.cos(clock * p.sp * .83 + p.ph * 1.7) * drift;
+    let z = nm ? p.nz : p.z, rot = nm ? p.nr : p.angle, big = nm ? p.ns : p.size, seen = nm ? p.nv : 1;
+
+    if (flying) {
+      const b = soft ? smooth(0, 1.7, asm) : easeOut(clamp(asm / 1.15), 4);
+      let e = clamp((asm - p.delay) / p.dur);
+      e = easeOut(e * e * (3 - 2 * e), 2.4);
+      const sx = lerp(p.ox, p.bx, b), syy = lerp(p.oy, p.by, b), sz = lerp(p.oz, p.bz, b);
+      // разница с целью сжимается и одновременно закручивается вокруг центра
+      const px = lerp(sx, x, e), py = lerp(syy, y, e), a = (1 - e) * e * p.spin * 1.6;
+      const c = Math.cos(a), s = Math.sin(a);
+      x = px * c - py * s; y = px * s + py * c; z = lerp(sz, z, e);
+      rot = lerp(lerp(p.fr, Math.sin(p.ph) * .5, b), rot, e);
+      big = lerp(lerp(p.fs, p.size, b), big, e);
+      seen = lerp(lerp(p.fv, 1, b), seen, e);
+      if (asmAt === 0) { big *= lerp(.35, 1, b); seen *= smooth(0, .18, asm); }
+    }
+    const vis = p.alpha * seen;
+    p.cx = x; p.cy = y; p.cz = z; p.cr = rot; p.cs = big; p.cv = seen;
+
+    // волна света
+    let lit = 0;
+    for (let i = 0; i < waves.length; i++) {
+      const d = (waves[i].t * 1.15 - p.rho) / .15;
+      if (d > -3 && d < 3) lit += waves[i].k * Math.exp(-d * d);
+    }
+    // блик скользит по поверхности при повороте
+    if (p.tone > 2 && formed > .01) {
+      const hx = p.x + 6.4 - yaw * 17, hy = p.y + 6.2 + pitch * 17;
+      lit += .75 * formed * Math.exp(-(hx * hx + hy * hy) / 17);
+    }
+    if (nm && p.slot) {
+      const d = (x - shine) / (NAME.half * .2);
+      lit += nameK * (.62 + .6 * Math.exp(-d * d));
+    }
+    if (lit > 1) lit = 1;
+
+    // поворот и перспектива
+    const X = x * cy + z * sy, Z0 = z * cy - x * sy;
+    const Y = y * cp - Z0 * sp, Z = Z0 * cp + y * sp;
+    const k = F / (F - Z) * (1 + lit * .018);
+    let px = OX + X * k * size, py = OY + Y * k * size;
+
+    // фразы расступаются под пальцем
+    if (dt) {
+      let gx = 0, gy = 0;
+      if (pointer.near > .01) {
+        const dx = px - pointer.x, dy = py - pointer.y, d = Math.hypot(dx, dy);
+        if (d < R) { const f = (1 - d / R) ** 1.5 * R * .72 * pointer.near / (d || 1); gx = dx * f; gy = dy * f; }
+      }
+      const q = gx * gx + gy * gy > p.px * p.px + p.py * p.py ? kIn : kOut;
+      p.px += (gx - p.px) * q; p.py += (gy - p.py) * q;
+    }
+    px += p.px; py += p.py;
+
+    const em = big * k * size * DPR;     // кегль на экране, физические px
+    if (em < 1) continue;
+    const bucket = em > atlasPx[0] * 1.1 ? 1 : 0;
+    // у собранного сердца тон постоянный, поворот лишь слегка меняет яркость
+    const depth = clamp(.86 + (Z - z) * .035, .55, 1);
+    const tone = p.tone;
+    const s = sprites[(bucket * NT + tone) * NP + p.i];
+    const g = em / s.px, c = Math.cos(rot) * g, d = Math.sin(rot) * g;
+    ctx.setTransform(c * cy, d, -d * cy, c, px * DPR, py * DPR);
+    ctx.globalAlpha = vis * depth;
+    ctx.drawImage(atlas, s.x, s.y, s.w, s.h, -s.w / 2, -s.h / 2, s.w, s.h);
+    if (lit > .04 && tone < LIGHT) {
+      const o = sprites[(bucket * NT + LIGHT) * NP + p.i];
+      ctx.globalAlpha = vis * lit * (tone < 3 ? .22 : .85);
+      ctx.drawImage(atlas, o.x, o.y, o.w, o.h, -o.w / 2, -o.h / 2, o.w, o.h);
+    }
+  }
+
+  // мягкое свечение в середине
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  ctx.globalCompositeOperation = 'lighter';
+  glow(CORE, OX, OY - U, U * 27 * (1 + .1 * beat), formed * (.13 + .2 * beat));
+  drawSparks(dt);
+  ctx.globalAlpha = 1;
+  ctx.globalCompositeOperation = 'source-over';
+}
+
+// Если кадров меньше 45 в секунду — плавно убираем часть внутренних фраз
+let fpsTime = 0, fpsFrames = 0;
+function watchFps(real) {
+  if (!started || real > .5) { fpsTime = fpsFrames = 0; return; }
+  fpsTime += real; fpsFrames++;
+  if (fpsTime < 1) return;
+  const fps = fpsFrames / fpsTime;
+  fpsTime = fpsFrames = 0;
+  const floor = phoneMode ? 300 : 600;
+  if (fps >= 45) return;
+  if (keep <= floor) {                             // фраз уже минимум — снижаем разрешение холста
+    if (dprCap > 1.25 && DPR > 1.25) { dprCap = Math.max(1.25, DPR - .35); layout(); }
+    return;
+  }
+  let drop = Math.min(Math.ceil(keep * .14), keep - floor);
+  const pool = parts.filter(p => !p.rim && !p.off).sort((a, b) => a.tone - b.tone);   // сначала дальние, их не жалко
+  for (const p of pool) { if (!drop--) break; p.off = true; keep--; }
+}
+
+function frame(now) {
+  raf = requestAnimationFrame(frame);
+  const real = Math.max(0, (now - last) / 1000); last = now;
+  const dt = Math.min(real, .05);
+  watchFps(real);
+  clock += dt;
+  if (started) {
+    T += dt; asm = T - asmAt;
+    if (phase === 'name' && asm >= CONFIG.nameAct) launch('heart', null, true);
+    script();
+  }
+  pointer.near += ((pointer.active ? 1 : 0) - pointer.near) * (1 - Math.exp(-dt * 8));
+  const swayY = Math.sin(clock * .42) * .17, swayP = Math.sin(clock * .31 + 1) * .06;
+  const gy = pointer.active ? tyaw : swayY, gp = pointer.active ? tpitch : swayP;
+  const q = 1 - Math.exp(-dt * 3.6);
+  yaw += (gy - yaw) * q; pitch += (gp - pitch) * q;
+  draw(dt);
+}
+let asmAt = 0;
+
+function run() { if (!raf && !document.hidden && !REDUCED) { last = performance.now(); raf = requestAnimationFrame(frame); } }
+function halt() { cancelAnimationFrame(raf); raf = 0; }
+
+/* ───────────── Касания ───────────── */
+
+let tap = { t: -1e9, x: 0, y: 0 }, down = null;
+function movePointer(e) {
+  if (!W) return;                                  // размеры ещё не известны
+  pointer.x = e.clientX; pointer.y = e.clientY; pointer.active = true;
+  tyaw = clamp((e.clientX - OX) / (W / 2), -1, 1) * .44;
+  tpitch = clamp((e.clientY - OY) / (H / 2), -1, 1) * -.28;
+}
+stage.addEventListener('pointerdown', e => {
+  if (e.target.closest('#sound')) return;
+  down = { x: e.clientX, y: e.clientY };
+  movePointer(e);
+});
+stage.addEventListener('pointermove', e => { if (e.isPrimary) movePointer(e); });
+stage.addEventListener('pointerup', e => {
+  if (e.pointerType !== 'mouse') pointer.active = false;
+  if (!down || !e.isPrimary) return;
+  const still = Math.hypot(e.clientX - down.x, e.clientY - down.y) < 14;
+  down = null;
+  if (!still || !started || phase !== 'heart' || asm < settle || REDUCED) return;
+  const now = performance.now();
+  if (now - tap.t < 340 && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) < 44) {
+    tap.t = -1e9; launch('heart', null);
+  } else tap = { t: now, x: e.clientX, y: e.clientY };
+});
+stage.addEventListener('pointercancel', () => { pointer.active = false; down = null; });
+document.documentElement.addEventListener('pointerleave', () => { pointer.active = false; });
+$('intro').addEventListener('click', e => {
+  const key = e.detail === 0;                      // Enter / пробел
+  start(key ? OX : e.clientX, key ? OY : e.clientY);
+});
+for (const type of ['contextmenu', 'gesturestart', 'dblclick']) document.addEventListener(type, e => e.preventDefault());
+document.addEventListener('touchmove', e => e.preventDefault(), { passive: false });
+
+/* ───────────── Музыка ───────────── */
+
+let audio = null, wantSound = false, fade = 0;
+if (CONFIG.music) {
+  audio = new Audio();
+  audio.loop = true; audio.preload = 'auto';
+  const ok = () => { if (audio) $('sound').hidden = false; };
+  audio.addEventListener('loadedmetadata', ok);
+  audio.addEventListener('playing', ok);
+  audio.addEventListener('error', () => { audio = null; $('sound').hidden = true; });
+  audio.src = CONFIG.music;
+}
+const syncSound = () => $('sound').setAttribute('aria-pressed', String(!!audio && !audio.paused));
+function playMusic() {
+  if (!audio) return;
+  wantSound = true;
+  audio.volume = 0;
+  audio.play().then(syncSound, syncSound);
+  clearInterval(fade);
+  fade = setInterval(() => {
+    if (!audio) return clearInterval(fade);
+    audio.volume = Math.min(1, audio.volume + .03);
+    if (audio.volume >= 1) clearInterval(fade);
+  }, 60);
+}
+$('sound').addEventListener('click', () => {
+  if (!audio) return;
+  if (audio.paused) playMusic(); else { wantSound = false; audio.pause(); syncSound(); }
+});
+
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { halt(); if (audio) audio.pause(); }
+  else { run(); if (audio && wantSound) audio.play().then(syncSound, syncSound); }
+});
+
+/* ───────────── Запуск ───────────── */
+
+function grain() {                                 // лёгкое зерно убирает полосы на тёмном градиенте
+  const c = document.createElement('canvas'); c.width = c.height = 160;
+  const g = c.getContext('2d'), d = g.createImageData(160, 160);
+  for (let i = 0; i < d.data.length; i += 4) {
+    const v = Math.random() < .5 ? 0 : 255;
+    d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = Math.random() * 8;
+  }
+  g.putImageData(d, 0, 0);
+  $('grain').style.backgroundImage = `url(${c.toDataURL()})`;
+}
+
+(async () => {
+  $('name').textContent = CONFIG.name;
+  buildTexts(); grain(); setCaption(0); buildMask();
+  // при плохой сети не держим человека перед пустым экраном
+  await Promise.race([loadFonts(), new Promise(r => setTimeout(r, 7000))]);
+  measure();
+  layout();
+  new ResizeObserver(layout).observe(stage);
+  matchMedia(`(resolution: ${devicePixelRatio}dppx)`).addEventListener('change', layout);
+  if (REDUCED) {
+    started = true;
+    $('intro').remove();
+    for (const id of ['caption', 'vow', 'wish', 'sign']) $(id).classList.add('on');
+    draw(0);
+    let n = 0;
+    setInterval(() => setCaption(++n), CONFIG.captionEvery * 1000);
+    return;
+  }
+  $('intro').classList.add('on');
+  run();
+})();
+</script>
+</body>
+</html>
